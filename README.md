@@ -60,11 +60,17 @@ whitening the row padding bits.
 The PM-241-BT reports a blank MFG field in its IEEE 1284 device ID.
 Versions of python-cupshelpers (system-config-printer) up to at least
 1.5.18 refuse to match any PPD whose device ID has an empty MFG, so
-KDE/GNOME printer tools will not auto-select this driver until the fix
-lands (see
-https://github.com/OpenPrinting/system-config-printer/issues/445);
-selecting the driver manually works fine. The CUPS web interface is not
-affected.
+KDE/GNOME printer tools do not auto-select this driver. This was fixed
+upstream in September 2026
+(https://github.com/OpenPrinting/system-config-printer/pull/448); until
+your distribution ships the fix, select the driver manually. The CUPS
+web interface is not affected.
+
+## Development notes
+
+[DEVELOPMENT.md](DEVELOPMENT.md) covers what else was learned along the
+way: Bluetooth printing, lprint, page sizes from Chrome, Japanese PDFs,
+and the state of the related upstream fixes.
 
 ## Authorship
 
