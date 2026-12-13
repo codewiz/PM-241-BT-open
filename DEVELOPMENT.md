@@ -2,7 +2,7 @@
 
 What has been learned about this printer and about the Linux printing
 stack around it, and where the upstream work stands. Last updated
-2026-11-14. Driver internals (raster header offsets, TSPL options, CI
+2026-12-14. Driver internals (raster header offsets, TSPL options, CI
 and release steps) are in CLAUDE.md.
 
 ## The printer
@@ -31,20 +31,21 @@ and release steps) are in CLAUDE.md.
 
 | What | Where | State |
 |---|---|---|
-| Add PM-241-BT to the TSPL driver list | michaelrsweet/lprint PR 213 | merged 2026-08-18 |
+| Add PM-241-BT to the TSPL driver list | michaelrsweet/lprint PR 213 | merged 2026-08-18, in no release yet; Fedora backport requested |
 | cupshelpers: PPDs with a blank MFG can never match | OpenPrinting/system-config-printer issue 445, PR 448 | merged 2026-09-18 |
-| CUPS backend discovery still uses the BlueZ 4 D-Bus API | bluez/bluez issue 2287 | open; patches sent to linux-bluetooth 2026-11-13 |
+| CUPS backend discovery still uses the BlueZ 4 D-Bus API | bluez/bluez issue 2287 | fixed by commits 36bb222d5 and 94510d9f6 (2026-11-17), not in a release yet |
 | ghostscript drops halfwidth glyphs in Japanese PDFs | Red Hat bug 2498396 | filed 2026-07-09 |
-| pdftopdf turns custom page sizes into A4 | libcupsfilters commit fd1cb02e4 | fixed upstream after 2.2.1; Fedora backport requested |
+| pdftopdf turns custom page sizes into A4 | libcupsfilters commit fd1cb02e4, Red Hat bug 2573573 | fixed upstream after 2.2.1; Fedora test build of a git snapshot works |
 | Bluetooth devices in PAPPL | michaelrsweet/pappl issue 421, PR 427 | open, stalled since 2026-09 |
 
 ## How other users get this printer working
 
 None of the fixes above delivers a driver to a new user by itself.
 
-- lprint is the supported path for USB. The PM-241-BT entry is merged,
-  but distributions still ship older releases (Fedora: 1.3.1), and the
-  lprint service has to be enabled by hand.
+- lprint is the supported path for USB. The PM-241-BT entry is merged
+  into master but is in no release yet: 1.4.0 (June 2026, in Fedora
+  since November) predates it. The lprint service also has to be
+  enabled by hand.
 - lprint and PAPPL have no Bluetooth support in any release. Bluetooth
   needs a classic CUPS queue with this PPD and filter, plus the bluez
   backend fix for discovery.
@@ -86,13 +87,14 @@ stopgap, and get Bluetooth support into PAPPL for the long term.
   Needs the `bluez-cups` package for the bluetooth:// backend.
 - With a plain bluetooth://ADDRESS URI the backend tries HCRP first, so
   jobs go over HCRP. Appending /spp forces SPP; untested through CUPS.
-- Discovery in the stock backend returns nothing, so add-printer
-  dialogs need a hand-typed URI. The patches sent to linux-bluetooth
-  ("[PATCH BlueZ 0/2] cups: Make printer discovery work again") port
-  discovery to the ObjectManager API and read the IEEE 1284 device ID
-  from the HCRP record over SDP. Tested with this printer bonded:
-  `lpinfo -v` lists it with its device ID and jobs print. Not tested: a
-  printer that is not yet paired.
+- Discovery in the backend of bluez 5.88 and earlier returns nothing,
+  so add-printer dialogs need a hand-typed URI. Upstream commits
+  36bb222d5 and 94510d9f6 (after 5.88) port discovery to the
+  ObjectManager API and read the IEEE 1284 device ID from the HCRP
+  record over SDP, without blocking: a printer that does not answer
+  within the 10-second scan is listed without its ID. Tested with this
+  printer bonded: `lpinfo -v` lists it with its device ID and jobs
+  print. Not tested: a printer that is not yet paired.
 - bluez accepts AI-assisted patches (AGENTS.md in its tree): Assisted-by
   tag, no Signed-off-by, checkpatch clean, sent by the human submitter.
 - `sdptool` is deprecated; `bluetoothctl info <ADDRESS>` lists the
